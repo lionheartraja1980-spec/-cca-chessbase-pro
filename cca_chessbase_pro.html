@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b18">
+<title>CCA ChessBase Pro</title>
+<style>
+:root{color-scheme:dark;--bg:#101714;--panel:#1b2621;--panel2:#24332c;--accent:#9be15d;--text:#edf4ee;--muted:#aab9ae;--light:#eee4cf;--dark:#76936f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#26392e,#101714 55%);color:var(--text);font:15px system-ui,Segoe UI,sans-serif}
+header{padding:18px clamp(14px,3vw,32px);border-bottom:1px solid #ffffff18;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:clamp(20px,3vw,28px);letter-spacing:.3px}.brand span{color:var(--accent)}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+main{max-width:1180px;margin:auto;padding:18px;display:grid;grid-template-columns:minmax(280px,600px) minmax(260px,1fr);gap:18px}
+.panel{background:linear-gradient(145deg,#202d26,#17211c);border:1px solid #ffffff18;border-radius:18px;padding:14px;box-shadow:0 14px 35px #0003}
+.boardwrap{width:100%;max-width:600px;margin:auto}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #394a3e;border-radius:8px;overflow:hidden;touch-action:manipulation}
+.square{border:0;padding:0;display:grid;place-items:center;position:relative;aspect-ratio:1;cursor:pointer;font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(25px,6.2vw,58px);line-height:1}
+.square.light{background:var(--light);color:#172018}.square.dark{background:var(--dark);color:#172018}
+.square.selected{box-shadow:inset 0 0 0 5px #f5d547}.square.target:after{content:"";position:absolute;width:24%;height:24%;border-radius:50%;background:#183e25a8}.square.capture:after{content:"";position:absolute;inset:4px;border:5px solid #183e25a8;border-radius:50%}
+.square:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}.coord{position:absolute;font:10px system-ui;opacity:.8;left:4px;top:3px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button,.filelabel{border:1px solid #ffffff24;border-radius:10px;background:var(--panel2);color:var(--text);padding:10px 13px;font:inherit;cursor:pointer}
+button.primary{background:var(--accent);color:#132014;border-color:transparent;font-weight:750}button:hover,.filelabel:hover{filter:brightness(1.12)}button:disabled{opacity:.4;cursor:not-allowed}
+.status{padding:10px 12px;border-radius:10px;background:#111b16;color:var(--accent);font-weight:650;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px}
+.moves{min-height:90px;max-height:230px;overflow:auto;background:#111b16;border-radius:10px;padding:10px;line-height:1.9;word-break:break-word}
+.move{display:inline-block;padding:1px 5px;border-radius:5px}.move.latest{background:#425b3d;color:#fff}
+textarea,input{width:100%;background:#111b16;color:var(--text);border:1px solid #ffffff25;border-radius:10px;padding:10px;font:13px ui-monospace,monospace}
+textarea{min-height:95px;resize:vertical}.section{margin-top:16px}.saved{display:grid;gap:7px;margin-top:8px}.saveditem{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#111b16;padding:8px;border-radius:9px;font-size:13px}
+.saveditem button{padding:6px 9px;font-size:12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+footer{max-width:1180px;margin:0 auto;padding:0 18px 24px;color:var(--muted);font-size:12px}
+@media(max-width:780px){main{grid-template-columns:1fr;padding:12px}.panel{padding:11px}.board{border-width:3px}.square{font-size:clamp(26px,10vw,52px)}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">♟ CCA <span>ChessBase Pro</span></div><div class="sub">Chess study desk · Prototype 0.1 · Android + Windows</div></div><div class="muted">Free starter build</div></header>
+<main>
+<section class="panel">
+ <div class="status" id="status">Loading chess rules…</div>
+ <div class="boardwrap"><div class="board" id="board" aria-label="Interactive chessboard"></div></div>
+ <div class="toolbar">
+  <button id="undo">↶ Undo</button><button id="reset">⟲ New game</button><button id="flip">⇅ Flip board</button>
+ </div>
+ <div class="section"><h2>Move list</h2><div class="moves" id="moves">No moves yet.</div></div>
+</section>
+<aside class="panel">
+ <h2>Game database · Local prototype</h2>
+ <p class="muted">Save games on this device, reopen them later, and export PGN to share between Android and Windows.</p>
+ <div class="toolbar"><button class="primary" id="save">Save current game</button><button id="export">Export PGN</button></div>
+ <div class="section"><h2>Saved games</h2><div class="saved" id="saved"><span class="muted">No saved games yet.</span></div></div>
+ <div class="section"><h2>Import PGN</h2><textarea id="pgn" placeholder="Paste a PGN game here…"></textarea><div class="toolbar"><button id="import">Load PGN</button><label class="filelabel">Open .pgn<input id="file" type="file" accept=".pgn,text/plain" hidden></label></div></div>
+ <div class="section"><h2>Position (FEN)</h2><textarea id="fen" readonly></textarea><div class="toolbar"><button id="copyfen">Copy FEN</button></div></div>
+ <div class="section"><h2>Coming next</h2><div class="muted">Stockfish analysis · Opening explorer · Player database · Game annotations · Repertoire trainer · Cloud sync.</div></div>
+</aside>
+</main>
+<footer>Prototype uses chess.js for legal chess rules. Saved games stay in this browser's local storage. Export PGN to move games to another device. No account or payment required.</footer>
+<script type="module">
+import { Chess } from 'https://esm.sh/chess.js@1.4.0;
+const chess = new Chess();
+const boardEl=document.getElementById('board'), statusEl=document.getElementById('status'), movesEl=document.getElementById('moves'), fenEl=document.getElementById('fen');
+const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'};
+let selected=null, legalTargets=[], flipped=false;
+const files='abcdefgh', ranks='87654321';
+const squareNames=()=>{const a=[];for(const r of (flipped?'12345678':ranks)){for(const f of (flipped?'hgfedcba':files))a.push(f+r)}return a};
+function render(){
+ boardEl.innerHTML='';
+ const moves=chess.moves({verbose:true});
+ legalTargets=selected?moves.filter(m=>m.from===selected).map(m=>m.to):[];
+ const names=squareNames();
+ for(const name of names){
+  const f=files.indexOf(name[0]),r=8-Number(name[1]),piece=chess.get(name);
+  const b=document.createElement('button');b.className='square '+((f+r)%2===0?'light':'dark');
+  if(name===selected)b.classList.add('selected');
+  if(legalTargets.includes(name))b.classList.add(piece?'capture':'target');
+  b.setAttribute('aria-label',name+(piece?` ${piece.color==='w'?'white':'black'} ${piece.type}`:''));
+  if(piece)b.textContent=glyph[piece.color+piece.type];
+  if((!flipped&&f===0)||(flipped&&f===7)){const c=document.createElement('span');c.className='coord';c.textContent=name[1];b.append(c)}
+  if((!flipped&&r===7)||(flipped&&r===0)){const c=document.createElement('span');c.className='coord';c.style.left='auto';c.style.right='4px';c.style.top='auto';c.style.bottom='2px';c.textContent=name[0];b.append(c)}
+  b.addEventListener('click',()=>tap(name));boardEl.append(b);
+ }
+ const turn=chess.turn()==='w'?'White':'Black';
+ statusEl.textContent=chess.isCheckmate()?'Checkmate — '+(chess.turn()==='w'?'Black':'White')+' wins':chess.isDraw()?'Draw':(chess.isCheck()?'Check · ':'')+turn+' to move';
+ const hist=chess.history();
+ movesEl.innerHTML=hist.length?hist.map((m,i)=>i%2===0?`<span>${Math.floor(i/2)+1}.</span> <span class="move ${i===hist.length-1?'latest':''}">${m}</span>`:`<span class="move ${i===hist.length-1?'latest':''}">${m}</span>`).join(' '):'No moves yet.';
+ fenEl.value=chess.fen();
+ document.getElementById('undo').disabled=hist.length===0;
+}
+function tap(sq){
+ const p=chess.get(sq);
+ if(selected&&legalTargets.includes(sq)){
+  try{chess.move({from:selected,to:sq,promotion:'q'});selected=null;render();return}catch(e){}
+ }
+ if(p&&p.color===chess.turn()){selected=sq}else{selected=null}
+ render();
+}
+document.getElementById('undo').onclick=()=>{chess.undo();selected=null;render()};
+document.getElementById('reset').onclick=()=>{chess.reset();selected=null;render()};
+document.getElementById('flip').onclick=()=>{flipped=!flipped;render()};
+function games(){try{return JSON.parse(localStorage.getItem('ccaChessGames')||'[]')}catch{return []}}
+function drawSaved(){
+ const root=document.getElementById('saved'),all=games();root.innerHTML='';
+ if(!all.length){root.innerHTML='<span class="muted">No saved games yet.</span>';return}
+ all.forEach((g,i)=>{const row=document.createElement('div');row.className='saveditem';const name=document.createElement('span');name.textContent=g.name+' · '+g.date;const actions=document.createElement('span');const open=document.createElement('button');open.textContent='Open';open.onclick=()=>{try{chess.loadPgn(g.pgn);selected=null;render()}catch(e){alert('Could not load this game PGN.')}};const del=document.createElement('button');del.textContent='Delete';del.onclick=()=>{const a=games();a.splice(i,1);localStorage.setItem('ccaChessGames',JSON.stringify(a));drawSaved()};actions.append(open,del);row.append(name,actions);root.append(row)});
+}
+document.getElementById('save').onclick=()=>{const pgn=chess.pgn();if(!pgn.trim()){alert('Play at least one move before saving.');return}const a=games();a.unshift({name:'Game '+(a.length+1),date:new Date().toLocaleDateString(),pgn});localStorage.setItem('ccaChessGames',JSON.stringify(a.slice(0,100)));drawSaved()};
+document.getElementById('export').onclick=()=>{const pgn=chess.pgn();if(!pgn.trim()){alert('No moves to export yet.');return}const blob=new Blob([pgn+'\\n'],{type:'application/x-chess-pgn'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cca-chess-game.pgn';a.click();URL.revokeObjectURL(url)};
+document.getElementById('import').onclick=()=>{const text=document.getElementById('pgn').value.trim();if(!text){alert('Paste a PGN first.');return}try{chess.loadPgn(text);selected=null;render()}catch(e){alert('PGN could not be read. Check the format and try again.')}};
+document.getElementById('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;document.getElementById('pgn').value=await f.text();document.getElementById('import').click();e.target.value=''};
+document.getElementById('copyfen').onclick=async()=>{try{await navigator.clipboard.writeText(fenEl.value);statusEl.textContent='FEN copied'}catch{fenEl.select();document.execCommand('copy');statusEl.textContent='FEN selected for copying'}};
+drawSaved();render();
+</script>
+</body>
+</html>
